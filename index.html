@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RMW Path Profile</title>
+<meta name="theme-color" content="#343d25">
+<meta name="description" content="RMW microwave radio link path profile and analysis tool">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+
+<style>
+:root{--olive:#4b5320;--olive2:#606b2b;--deep:#252b18;--panel:#333b22;--panel2:#414a2a;--khaki:#c3b091;--sand:#d8c8a5;--ink:#f2f0e5;--muted:#c0c0a8;--line:#66704a;--accent:#a7ad75}
+*{box-sizing:border-box}body{margin:0;background-color:#343d25;background-image:radial-gradient(ellipse at 12% 18%,rgba(130,139,82,.22) 0 7%,transparent 7.5%),radial-gradient(ellipse at 78% 28%,rgba(24,42,25,.32) 0 9%,transparent 9.5%),radial-gradient(ellipse at 42% 78%,rgba(164,151,105,.13) 0 8%,transparent 8.5%),linear-gradient(145deg,#202a1b,#3d472b 52%,#293522);background-attachment:fixed;color:var(--ink);font:14px/1.5 Arial,Helvetica,sans-serif}
+header{background:#1d2415;border-bottom:2px solid var(--khaki);padding:22px 24px}
+.brand{max-width:1100px;margin:auto;display:flex;align-items:center;gap:16px;position:relative;padding-right:210px}.creator{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:10px;line-height:1.5;letter-spacing:.45px;color:#d5c9a8;text-align:right;white-space:nowrap;border-right:2px solid #a7ad75;padding:5px 9px 5px 0}
+.emblem{width:48px;height:48px;border:2px solid var(--khaki);border-radius:4px;display:grid;place-items:center;color:var(--sand);font-weight:800;letter-spacing:1px;background:linear-gradient(135deg,#59632b,#30391e)}
+h1{margin:0;font-size:23px;letter-spacing:2px;font-weight:700;color:#f4f0df}header p{margin:4px 0 0;color:#c4c3a7;font-size:10px;letter-spacing:2px}
+.wrap{max-width:1100px;margin:26px auto;padding:0 16px}.panel{background:rgba(50,59,33,.97);border:1px solid var(--line);border-radius:7px;padding:20px;box-shadow:0 8px 22px #0004}
+h2{font-size:13px;letter-spacing:1.5px;color:var(--sand);margin:0 0 16px;text-transform:uppercase}
+.terminals{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.terminal{background:#29311d;border:1px solid #68734a;border-left:4px solid var(--khaki);padding:15px;border-radius:5px}
+.terminal h3{margin:0 0 14px;font-size:13px;letter-spacing:1.2px;color:#f0e7d1}
+label{display:block;color:var(--muted);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+input,select{width:100%;padding:10px;background:#1f2718;color:#f5f0df;border:1px solid #68734a;border-radius:4px;font:inherit;min-width:0}
+.field{margin-bottom:11px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.parameters{margin-top:15px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:10px}
+.action{display:flex;justify-content:center;margin-top:18px}
+button{border:1px solid #d2c29f;background:var(--olive2);color:white;padding:11px 36px;border-radius:4px;font-weight:700;letter-spacing:1.4px;cursor:pointer}
+button:hover{background:#737d3b}
+#results{display:none;margin-top:20px}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:15px}
+.link-card{background:#29311d;border:1px solid var(--line);padding:13px;border-radius:5px}
+.link-card strong{display:block;color:var(--sand);letter-spacing:1px;font-size:12px;margin-bottom:8px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.metric{background:#222a18;border:1px solid #59643d;border-radius:4px;padding:10px}
+.metric span{font-size:9px;color:var(--muted);letter-spacing:.7px}.metric b{display:block;font-size:18px;margin-top:4px;color:#f1e8d4}
+.map-title{margin:20px 0 10px;color:var(--sand);font-size:12px;letter-spacing:1.2px}
+#map{height:470px;width:100%;border:1px solid var(--khaki);border-radius:5px;background:#202718}#mapFrame{width:100%;height:100%;border:0}
+.profile-wrap{margin-top:16px}.profile-wrap h3{font-size:11px;color:var(--sand);letter-spacing:1.2px}
+canvas{width:100%;height:190px;background:#202718;border:1px solid #59643d;border-radius:4px}
+.print-row{display:flex;justify-content:center;margin-top:16px}
+.note{font-size:10px;color:#c3c1a8;margin-top:10px}
+footer{text-align:center;color:#a9ad8e;font-size:10px;letter-spacing:1px;padding:22px}
+@media(max-width:700px){.terminals,.links{grid-template-columns:1fr}.parameters{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:1fr 1fr}#map{height:380px}header{padding:14px 12px}.brand{gap:10px;padding-right:0;align-items:flex-start}.emblem{width:40px;height:40px;flex:0 0 40px}h1{font-size:16px;letter-spacing:1px}.creator{position:absolute;right:0;top:0;transform:none;font-size:8px;letter-spacing:0;padding-right:6px}.brand>div:nth-child(2){padding-top:3px;padding-right:125px}header p{font-size:8px;letter-spacing:1px}}
+@media print{body{background:#fff;color:#111}header{background:#fff;color:#111;border-bottom:2px solid #333}.panel,.terminal,.link-card,.metric{background:#fff;color:#111;box-shadow:none;border-color:#777}label,.note,.metric span{color:#333}input,select{background:#fff;color:#111;border-color:#777}.action,.print-row{display:none}#results{display:block!important}.wrap{max-width:none;margin:0}.map-title,h2,.link-card strong,.metric b{color:#111}#map{height:360px;break-inside:avoid}canvas{background:#fff}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="emblem">RMW</div><div><h1>RMW PATH PROFILE</h1><p>MICROWAVE RADIO LINK • PATH ANALYSIS SYSTEM</p></div><div class="creator">Created Nesar Khan<br>12 Sig Bn</div></div></header>
+<main class="wrap">
+<section class="panel">
+<h2>Terminal Configuration</h2>
+<div class="terminals">
+ <div class="terminal">
+  <h3>TERMINAL 01</h3>
+  <div class="field"><label>Terminal Name</label><input id="name1" value="Terminal 1"></div>
+  <div class="row"><div class="field"><label>Latitude</label><input id="lat1" type="number" step="any" value="22.7010"></div><div class="field"><label>Longitude</label><input id="lon1" type="number" step="any" value="90.3530"></div></div>
+  <div class="row"><div class="field"><label>Ground Elevation (m)</label><input id="elev1" type="number" value="8"></div><div class="field"><label>Antenna Height (m)</label><select id="ant1"><option>18</option><option>24</option><option>Custom</option></select></div></div>
+ </div>
+ <div class="terminal">
+  <h3>TERMINAL 02</h3>
+  <div class="field"><label>Terminal Name</label><input id="name2" value="Terminal 2"></div>
+  <div class="row"><div class="field"><label>Latitude</label><input id="lat2" type="number" step="any" value="22.7350"></div><div class="field"><label>Longitude</label><input id="lon2" type="number" step="any" value="90.4100"></div></div>
+  <div class="row"><div class="field"><label>Ground Elevation (m)</label><input id="elev2" type="number" value="11"></div><div class="field"><label>Antenna Height (m)</label><select id="ant2"><option>18</option><option selected>24</option><option>Custom</option></select></div></div>
+ </div>
+</div>
+<div class="parameters">
+ <div class="field"><label>Radio Profile</label><select id="radio"><option>L3Harris</option><option>Leonardo Silex</option><option>Manual / Custom</option></select></div>
+ <div class="field"><label>Frequency (MHz)</label><input id="freq" type="number" value="5000"></div>
+ <div class="field"><label>Data Rate (Mbps)</label><input id="rate" type="number" value="20"></div>
+ <div class="field"><label>TX Power (dBm)</label><input id="tx" type="number" value="20"></div>
+</div>
+<div class="parameters">
+ <div class="field"><label>Antenna Gain (dBi)</label><input id="gain" type="number" value="30"></div>
+ <div class="field"><label>Feeder Loss (dB)</label><input id="loss" type="number" value="2"></div>
+ <div class="field"><label>Link Direction</label><select id="direction"><option>Both Directions</option><option>Terminal 01 to 02</option><option>Terminal 02 to 01</option></select></div>
+ <div class="field"><label>Report Units</label><select><option>Metric (km / m)</option></select></div>
+</div>
+<div class="parameters">
+ <div class="field"><label>Link Name</label><input id="linkName" type="text" maxlength="60" placeholder="Enter link name" value="Microwave Link"></div>
+ <div class="field"><label>Antenna Polarization</label><select id="polarization"><option value="Horizontal">Horizontal</option><option value="Vertical">Vertical</option></select></div>
+</div>
+<div class="action"><button onclick="viewProfile()">VIEW</button></div>
+</section>
+<section id="results" class="panel">
+<h2>Link Analysis Results</h2>
+<div class="links" id="links"></div>
+<div class="metrics">
+ <div class="metric"><span>PATH DISTANCE</span><b id="distance">—</b></div>
+ <div class="metric"><span>FREE SPACE LOSS</span><b id="fspl">—</b></div>
+ <div class="metric"><span>MIDPOINT FRESNEL RADIUS</span><b id="fresnel">—</b></div>
+ <div class="metric"><span>ESTIMATED RX LEVEL</span><b id="rsl">—</b></div>
+</div>
+<div class="map-title">GOOGLE SATELLITE MAP • LINK PATH VIEW</div>
+<div id="map"><iframe id="mapFrame" title="Google satellite link map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+<div class="profile-wrap"><h3>PATH PROFILE GRAPH</h3><canvas id="profile" width="1200" height="230"></canvas></div>
+<p class="note">Map view requires an active internet connection. Satellite map is interactive: use mouse wheel, touch gestures or map controls to zoom. Terrain/building obstruction and Fresnel clearance require verified elevation/DSM data; this preview does not certify RF line-of-sight.</p>
+<div class="print-row"><button onclick="window.print()">PRINT REPORT</button></div>
+</section>
+</main>
+<footer>RMW PATH PROFILE • FIELD ENGINEERING INTERFACE</footer>
+
+<script>
+function val(id){return document.getElementById(id).value}
+function viewProfile(){
+ const a={name:val('name1'),lat:+val('lat1'),lon:+val('lon1'),elev:+val('elev1'),ant:+val('ant1')};
+ const b={name:val('name2'),lat:+val('lat2'),lon:+val('lon2'),elev:+val('elev2'),ant:+val('ant2')};
+ if(!Number.isFinite(a.lat)||!Number.isFinite(a.lon)||!Number.isFinite(b.lat)||!Number.isFinite(b.lon)||Math.abs(a.lat)>90||Math.abs(b.lat)>90||Math.abs(a.lon)>180||Math.abs(b.lon)>180){alert('Enter valid coordinates for both terminals.');return}
+ const rad=x=>x*Math.PI/180,p1=rad(a.lat),p2=rad(b.lat),dp=p2-p1,dl=rad(b.lon-a.lon);
+ const h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2,d=6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
+ const f=+val('freq');if(!(f>0)){alert('Enter a valid frequency.');return}
+ const fspl=32.44+20*Math.log10(d)+20*Math.log10(f),lambda=299792458/(f*1e6),fr=Math.sqrt(lambda*(d*500)**2/(d*1000));
+ const rsl=+val('tx')+2*(+val('gain'))-(+val('loss'))-fspl;
+ document.getElementById('distance').textContent=d.toFixed(2)+' km';
+ document.getElementById('fspl').textContent=fspl.toFixed(1)+' dB';
+ document.getElementById('fresnel').textContent=fr.toFixed(1)+' m';
+ document.getElementById('rsl').textContent=rsl.toFixed(1)+' dBm';
+ const linkName=val('linkName').trim()||'Microwave Link';
+ const polarization=val('polarization');
+ const one=`<div class="link-card"><strong>${linkName} • ${a.name} → ${b.name}</strong>Distance: ${d.toFixed(2)} km<br>Direction: Forward link<br>Antenna polarization: ${polarization}</div>`;
+ const two=`<div class="link-card"><strong>${linkName} • ${b.name} → ${a.name}</strong>Distance: ${d.toFixed(2)} km<br>Direction: Reverse link<br>Antenna polarization: ${polarization}</div>`;
+ document.getElementById('links').innerHTML=val('direction')==='Terminal 01 to 02'?one:val('direction')==='Terminal 02 to 01'?two:one+two;
+ const googleMapUrl=`https://www.google.com/maps?output=embed&saddr=${a.lat},${a.lon}&daddr=${b.lat},${b.lon}&t=k`;
+ document.getElementById('mapFrame').src=googleMapUrl;
+ document.getElementById('results').style.display='block';
+ drawProfile(a,b);
+ document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function drawProfile(a,b){
+ const c=document.getElementById('profile'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+ x.strokeStyle='#59643d';x.lineWidth=1;for(let y=25;y<225;y+=40){x.beginPath();x.moveTo(25,y);x.lineTo(1170,y);x.stroke()}
+ x.fillStyle='#596b35';x.beginPath();x.moveTo(25,205);[[130,190],[240,194],[350,150],[470,178],[585,122],[700,164],[815,138],[930,178],[1170,198]].forEach(p=>x.lineTo(...p));x.lineTo(1170,225);x.lineTo(25,225);x.fill();
+ x.strokeStyle='#e5cf91';x.lineWidth=4;x.beginPath();x.moveTo(25,72);x.lineTo(1170,58);x.stroke();
+ x.fillStyle='#f1ead8';x.font='bold 14px Arial';x.fillText(a.name.toUpperCase(),28,48);x.fillText(b.name.toUpperCase(),1040,42);
+ x.font='12px Arial';x.fillText('ILLUSTRATIVE PROFILE — TERRAIN DATA NOT CONNECTED',40,220);
+}
+if ('serviceWorker' in navigator) {
+ window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(console.error));
+}
+</script>
+</body></html>

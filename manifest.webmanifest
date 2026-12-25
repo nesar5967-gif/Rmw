@@ -1,0 +1,14 @@
+{
+  "name": "RMW Path Profile",
+  "short_name": "RMW Profile",
+  "description": "Microwave Radio Link Path Analysis System",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#343d25",
+  "theme_color": "#343d25",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}

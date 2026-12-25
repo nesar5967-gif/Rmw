@@ -41,13 +41,25 @@ let r1=fresnel(v('f1'),d),r2=fresnel(v('f2'),d);$('fr1').textContent=r1.toFixed(
 let fspl=(f)=>92.45+20*Math.log10(d)+20*Math.log10(f);$('fs1').textContent='Free-space path loss: '+fspl(v('f1')).toFixed(2)+' dB';$('fs2').textContent='Free-space path loss: '+fspl(v('f2')).toFixed(2)+' dB';
 $('results').style.display='block';draw(a,b,d,z1,z2,r1,r2);drawMap(a,b);$('results').scrollIntoView({behavior:'smooth'});
 }
-function drawMap(a,b){if(!window.L){$('map').innerHTML='Map requires internet connection.';return}if(!map){map=L.map('map');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map)}
+function drawMap(a,b){if(!window.L){$('map').innerHTML='Map requires internet connection.';return}if(!map){map=L.map('map');L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics'}).addTo(map)}
 if(line)map.removeLayer(line);markers.forEach(m=>map.removeLayer(m));line=L.polyline([[a.lat,a.lon],[b.lat,b.lon]],{color:'#ff2525',weight:5,opacity:.95}).addTo(map);
 markers=[L.marker([a.lat,a.lon]).addTo(map).bindPopup('TERMINAL A: '+$('n1').value),L.marker([b.lat,b.lon]).addTo(map).bindPopup('TERMINAL B: '+$('n2').value)];map.fitBounds(line.getBounds(),{padding:[35,35]});setTimeout(()=>map.invalidateSize(),100)}
-function draw(a,b,d,z1,z2,r1,r2){let c=$('profile'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);let min=Math.min(z1,z2)-Math.max(r1,r2)*1.7-12,max=Math.max(z1,z2)+Math.max(r1,r2)*1.7+12,py=z=>h-35-(z-min)/(max-min)*(h-75),px=t=>65+t*(w-130);
+function draw(a,b,d,z1,z2,r1,r2){let c=$('profile'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);
+let min=Math.min(z1-v('h1'),z2-v('h2'))-Math.max(r1,r2)*1.7-8,max=Math.max(z1,z2)+Math.max(r1,r2)*1.7+12,py=z=>h-35-(z-min)/(max-min)*(h-75),px=t=>65+t*(w-130);
+ctx.fillStyle='#102b40';ctx.fillRect(0,0,w,h);
 ctx.strokeStyle='#304762';ctx.lineWidth=1;for(let i=0;i<6;i++){let y=35+i*(h-75)/5;ctx.beginPath();ctx.moveTo(55,y);ctx.lineTo(w-35,y);ctx.stroke()}
-function band(r,color){ctx.beginPath();for(let i=0;i<=100;i++){let t=i/100,los=z1+(z2-z1)*t,rad=2*r*Math.sqrt(t*(1-t));let y=py(los+rad);i?ctx.lineTo(px(t),y):ctx.moveTo(px(t),y)}for(let i=100;i>=0;i--){let t=i/100,los=z1+(z2-z1)*t,rad=2*r*Math.sqrt(t*(1-t));ctx.lineTo(px(t),py(los-rad))}ctx.closePath();ctx.fillStyle=color;ctx.globalAlpha=.17;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke()}
-band(r1,'#39c8ef');band(r2,'#ffbd62');ctx.beginPath();ctx.moveTo(px(0),py(z1));ctx.lineTo(px(1),py(z2));ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
-ctx.fillStyle='#fff';ctx.font='bold 16px Arial';ctx.fillText($('n1').value+' • '+z1.toFixed(1)+' m AMSL',25,22);ctx.textAlign='right';ctx.fillText($('n2').value+' • '+z2.toFixed(1)+' m AMSL',w-25,22);ctx.textAlign='center';ctx.fillText('0 km',px(0),h-12);ctx.fillText(d.toFixed(2)+' km',px(1),h-12);ctx.fillStyle='#39c8ef';ctx.fillText('Band 1: '+v('f1')+' GHz',w*.36, h-12);ctx.fillStyle='#ffbd62';ctx.fillText('Band 2: '+v('f2')+' GHz',w*.68,h-12)}
+function band(r,color){ctx.beginPath();for(let i=0;i<=100;i++){let t=i/100,los=z1+(z2-z1)*t,rad=2*r*Math.sqrt(t*(1-t));let y=py(los+rad);i?ctx.lineTo(px(t),y):ctx.moveTo(px(t),y)}for(let i=100;i>=0;i--){let t=i/100,los=z1+(z2-z1)*t,rad=2*r*Math.sqrt(t*(1-t));ctx.lineTo(px(t),py(los-rad))}ctx.closePath();ctx.fillStyle=color;ctx.globalAlpha=.2;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke()}
+function tower(x,ground,top,side){let gy=py(ground),ty=py(top),wid=29;ctx.save();ctx.strokeStyle='#d8e1e8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-wid/2,gy);ctx.lineTo(x,ty);ctx.lineTo(x+wid/2,gy);ctx.moveTo(x-wid/2,gy);ctx.lineTo(x+wid/2,gy);ctx.stroke();
+ctx.strokeStyle='#8799a9';ctx.lineWidth=2;for(let i=1;i<7;i++){let y=gy+(ty-gy)*i/7,half=wid/2*(1-i/7);ctx.beginPath();ctx.moveTo(x-half,y);ctx.lineTo(x+half,y);ctx.moveTo(x-half,y);ctx.lineTo(x+half,y+(gy-ty)/7);ctx.moveTo(x+half,y);ctx.lineTo(x-half,y+(gy-ty)/7);ctx.stroke()}
+ctx.strokeStyle='#eef5fa';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,ty-8);ctx.lineTo(x,ty+7);ctx.stroke();
+ctx.fillStyle='#e7f0f8';ctx.strokeStyle='#f8fbff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x+(side==='left'?13:-13),ty,12,17,side==='left'?-0.35:0.35,0,Math.PI*2);ctx.fill();ctx.stroke();
+ctx.strokeStyle='#ffdb83';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,ty);ctx.lineTo(x+(side==='left'?24:-24),ty);ctx.stroke();ctx.restore()}
+band(r1,'#39c8ef');band(r2,'#ffbd62');
+ctx.beginPath();ctx.moveTo(px(0),py(z1));ctx.lineTo(px(1),py(z2));ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+tower(px(0),z1-v('h1'),z1,'left');tower(px(1),z2-v('h2'),z2,'right');
+ctx.fillStyle='#fff';ctx.font='bold 16px Arial';ctx.textAlign='left';ctx.fillText($('n1').value+' • Antenna '+z1.toFixed(1)+' m AMSL',18,22);ctx.textAlign='right';ctx.fillText($('n2').value+' • Antenna '+z2.toFixed(1)+' m AMSL',w-18,22);
+ctx.textAlign='center';ctx.font='bold 13px Arial';ctx.fillStyle='#39c8ef';ctx.fillText('Fresnel 1: '+v('f1')+' GHz',w*.34,52);ctx.fillStyle='#ffbd62';ctx.fillText('Fresnel 2: '+v('f2')+' GHz',w*.68,52);
+ctx.fillStyle='#fff';ctx.fillText('LOS',w/2,py((z1+z2)/2)-8);ctx.fillText('0 km',px(0),h-12);ctx.fillText(d.toFixed(2)+' km',px(1),h-12)}
+
 ['e1','h1','e2','h2'].forEach(id=>$(id).addEventListener('input',()=>{if($('results').style.display==='block'){$('abs1').value=(v('e1')+v('h1')).toFixed(1);$('abs2').value=(v('e2')+v('h2')).toFixed(1)}}));
 </script></body></html>

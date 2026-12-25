@@ -1,142 +1,72 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RMW Path Profile</title>
 <meta name="theme-color" content="#343d25">
-<meta name="description" content="RMW microwave radio link path profile and analysis tool">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
-
+<title>RMW Path Profile — Terrain Overview</title>
 <style>
-:root{--olive:#4b5320;--olive2:#606b2b;--deep:#252b18;--panel:#333b22;--panel2:#414a2a;--khaki:#c3b091;--sand:#d8c8a5;--ink:#f2f0e5;--muted:#c0c0a8;--line:#66704a;--accent:#a7ad75}
-*{box-sizing:border-box}body{margin:0;background-color:#343d25;background-image:radial-gradient(ellipse at 12% 18%,rgba(130,139,82,.22) 0 7%,transparent 7.5%),radial-gradient(ellipse at 78% 28%,rgba(24,42,25,.32) 0 9%,transparent 9.5%),radial-gradient(ellipse at 42% 78%,rgba(164,151,105,.13) 0 8%,transparent 8.5%),linear-gradient(145deg,#202a1b,#3d472b 52%,#293522);background-attachment:fixed;color:var(--ink);font:14px/1.5 Arial,Helvetica,sans-serif}
-header{background:#1d2415;border-bottom:2px solid var(--khaki);padding:22px 24px}
-.brand{max-width:1100px;margin:auto;display:flex;align-items:center;gap:16px;position:relative;padding-right:210px}.creator{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:10px;line-height:1.5;letter-spacing:.45px;color:#d5c9a8;text-align:right;white-space:nowrap;border-right:2px solid #a7ad75;padding:5px 9px 5px 0}
-.emblem{width:48px;height:48px;border:2px solid var(--khaki);border-radius:4px;display:grid;place-items:center;color:var(--sand);font-weight:800;letter-spacing:1px;background:linear-gradient(135deg,#59632b,#30391e)}
-h1{margin:0;font-size:23px;letter-spacing:2px;font-weight:700;color:#f4f0df}header p{margin:4px 0 0;color:#c4c3a7;font-size:10px;letter-spacing:2px}
-.wrap{max-width:1100px;margin:26px auto;padding:0 16px}.panel{background:rgba(50,59,33,.97);border:1px solid var(--line);border-radius:7px;padding:20px;box-shadow:0 8px 22px #0004}
-h2{font-size:13px;letter-spacing:1.5px;color:var(--sand);margin:0 0 16px;text-transform:uppercase}
-.terminals{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.terminal{background:#29311d;border:1px solid #68734a;border-left:4px solid var(--khaki);padding:15px;border-radius:5px}
-.terminal h3{margin:0 0 14px;font-size:13px;letter-spacing:1.2px;color:#f0e7d1}
-label{display:block;color:var(--muted);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
-input,select{width:100%;padding:10px;background:#1f2718;color:#f5f0df;border:1px solid #68734a;border-radius:4px;font:inherit;min-width:0}
-.field{margin-bottom:11px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.parameters{margin-top:15px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:10px}
-.action{display:flex;justify-content:center;margin-top:18px}
-button{border:1px solid #d2c29f;background:var(--olive2);color:white;padding:11px 36px;border-radius:4px;font-weight:700;letter-spacing:1.4px;cursor:pointer}
-button:hover{background:#737d3b}
-#results{display:none;margin-top:20px}
-.links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:15px}
-.link-card{background:#29311d;border:1px solid var(--line);padding:13px;border-radius:5px}
-.link-card strong{display:block;color:var(--sand);letter-spacing:1px;font-size:12px;margin-bottom:8px}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.metric{background:#222a18;border:1px solid #59643d;border-radius:4px;padding:10px}
-.metric span{font-size:9px;color:var(--muted);letter-spacing:.7px}.metric b{display:block;font-size:18px;margin-top:4px;color:#f1e8d4}
-.map-title{margin:20px 0 10px;color:var(--sand);font-size:12px;letter-spacing:1.2px}
-#map{height:470px;width:100%;border:1px solid var(--khaki);border-radius:5px;background:#202718}#mapFrame{width:100%;height:100%;border:0}
-.profile-wrap{margin-top:16px}.profile-wrap h3{font-size:11px;color:var(--sand);letter-spacing:1.2px}
-canvas{width:100%;height:190px;background:#202718;border:1px solid #59643d;border-radius:4px}
-.print-row{display:flex;justify-content:center;margin-top:16px}
-.note{font-size:10px;color:#c3c1a8;margin-top:10px}
-footer{text-align:center;color:#a9ad8e;font-size:10px;letter-spacing:1px;padding:22px}
-@media(max-width:700px){.terminals,.links{grid-template-columns:1fr}.parameters{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:1fr 1fr}#map{height:380px}header{padding:14px 12px}.brand{gap:10px;padding-right:0;align-items:flex-start}.emblem{width:40px;height:40px;flex:0 0 40px}h1{font-size:16px;letter-spacing:1px}.creator{position:absolute;right:0;top:0;transform:none;font-size:8px;letter-spacing:0;padding-right:6px}.brand>div:nth-child(2){padding-top:3px;padding-right:125px}header p{font-size:8px;letter-spacing:1px}}
-@media print{body{background:#fff;color:#111}header{background:#fff;color:#111;border-bottom:2px solid #333}.panel,.terminal,.link-card,.metric{background:#fff;color:#111;box-shadow:none;border-color:#777}label,.note,.metric span{color:#333}input,select{background:#fff;color:#111;border-color:#777}.action,.print-row{display:none}#results{display:block!important}.wrap{max-width:none;margin:0}.map-title,h2,.link-card strong,.metric b{color:#111}#map{height:360px;break-inside:avoid}canvas{background:#fff}}
+:root{--olive:#4b5320;--deep:#20291b;--panel:#303a25;--khaki:#c9bb98;--sand:#e4d7b8;--ink:#f4f0e4;--muted:#c6c4ad;--line:#69734c}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#202a1b,#3d472b 55%,#293522);color:var(--ink);font:14px/1.45 Arial,"Noto Sans Bengali",sans-serif}
+header{background:#1d2415;border-bottom:2px solid var(--khaki);padding:18px 22px}.brand{max-width:1180px;margin:auto;display:flex;align-items:center;gap:14px;position:relative;padding-right:190px}.emblem{width:46px;height:46px;border:2px solid var(--khaki);display:grid;place-items:center;font-weight:800;color:var(--sand)}h1{font-size:22px;letter-spacing:1.5px;margin:0}.sub{font-size:10px;letter-spacing:1.5px;color:#c4c3a7}.creator{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:10px;text-align:right;color:#d5c9a8;border-right:2px solid #a7ad75;padding:5px 9px}
+main{max-width:1180px;margin:24px auto;padding:0 16px}.panel{background:rgba(48,58,37,.97);border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 8px 22px #0004}h2{font-size:13px;letter-spacing:1.2px;color:var(--sand);margin:0 0 14px}.terminals{display:grid;grid-template-columns:1fr 1fr;gap:14px}.terminal{background:#26301f;border:1px solid #69734c;border-left:4px solid var(--khaki);border-radius:5px;padding:14px}.terminal h3{font-size:12px;margin:0 0 12px;color:var(--sand);letter-spacing:1px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field{margin-bottom:9px}label{display:block;font-size:10px;color:var(--muted);margin-bottom:4px}input,select{width:100%;padding:9px;border:1px solid #68734a;border-radius:4px;background:#1f2718;color:white;font:inherit}.extras{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.actions{display:flex;justify-content:center;margin-top:14px}button{border:1px solid #d2c29f;background:#606b2b;color:white;padding:10px 28px;border-radius:4px;font-weight:bold;cursor:pointer}.actions button+button{margin-left:8px}
+#report{display:none;margin-top:18px;background:#f7f6f0;color:#20251b;padding:18px;border-radius:5px}.report-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #45502d;padding-bottom:10px}.report-head h2{color:#28331f;font-size:20px;margin:0}.report-head p{margin:3px 0;color:#536044;font-size:12px}.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.meta div{border:1px solid #aeb59a;background:#eef0e6;padding:8px}.meta small{display:block;color:#58634a;font-size:9px}.meta b{font-size:15px}.profile-title{font-weight:bold;color:#354329;margin:12px 0 6px;font-size:12px;letter-spacing:.8px}.profile{width:100%;height:auto;display:block;border:1px solid #a8ae96;background:#dce8ed}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:10px;color:#43503a;margin-top:7px}.dot{display:inline-block;width:9px;height:9px;margin-right:4px;border-radius:2px}.warning{font-size:10px;color:#665b3e;background:#f1ecd9;border:1px solid #d8cda9;padding:8px;margin-top:10px}.report-foot{display:flex;justify-content:space-between;font-size:9px;color:#59624f;border-top:1px solid #bbc1ad;margin-top:10px;padding-top:7px}.print{display:flex;justify-content:center;margin-top:12px}
+@media(max-width:700px){.terminals{grid-template-columns:1fr}.extras,.meta{grid-template-columns:1fr 1fr}.brand{padding-right:0}.creator{position:static;transform:none;margin-left:auto;font-size:8px}.sub{font-size:8px}h1{font-size:16px}}
+@page{size:A4 landscape;margin:9mm}@media print{body{background:white;color:#111}header,.form-panel,.print{display:none!important}main{max-width:none;margin:0;padding:0}#report{display:block!important;margin:0;padding:0;border-radius:0;background:white}.report-head h2{font-size:18px} .profile{max-height:125mm}.warning{break-inside:avoid}.meta div{padding:6px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="emblem">RMW</div><div><h1>RMW PATH PROFILE</h1><p>MICROWAVE RADIO LINK • PATH ANALYSIS SYSTEM</p></div><div class="creator">Created Nesar Khan<br>12 Sig Bn</div></div></header>
-<main class="wrap">
-<section class="panel">
-<h2>Terminal Configuration</h2>
+<header><div class="brand"><div class="emblem">RMW</div><div><h1>PATH & TERRAIN OVERVIEW</h1><div class="sub">TWO-SITE GEOGRAPHIC SUMMARY</div></div><div class="creator">Created Nesar Khan<br>12 Sig Bn</div></div></header>
+<main>
+<section class="panel form-panel">
+<h2>দুই স্থানের তথ্য</h2>
 <div class="terminals">
- <div class="terminal">
-  <h3>TERMINAL 01</h3>
-  <div class="field"><label>Terminal Name</label><input id="name1" value="Terminal 1"></div>
-  <div class="row"><div class="field"><label>Latitude</label><input id="lat1" type="number" step="any" value="22.7010"></div><div class="field"><label>Longitude</label><input id="lon1" type="number" step="any" value="90.3530"></div></div>
-  <div class="row"><div class="field"><label>Ground Elevation (m)</label><input id="elev1" type="number" value="8"></div><div class="field"><label>Antenna Height (m)</label><select id="ant1"><option>18</option><option>24</option><option>Custom</option></select></div></div>
- </div>
- <div class="terminal">
-  <h3>TERMINAL 02</h3>
-  <div class="field"><label>Terminal Name</label><input id="name2" value="Terminal 2"></div>
-  <div class="row"><div class="field"><label>Latitude</label><input id="lat2" type="number" step="any" value="22.7350"></div><div class="field"><label>Longitude</label><input id="lon2" type="number" step="any" value="90.4100"></div></div>
-  <div class="row"><div class="field"><label>Ground Elevation (m)</label><input id="elev2" type="number" value="11"></div><div class="field"><label>Antenna Height (m)</label><select id="ant2"><option>18</option><option selected>24</option><option>Custom</option></select></div></div>
- </div>
+ <div class="terminal"><h3>TERMINAL A</h3><div class="field"><label>স্থানের নাম</label><input id="nameA" value="Terminal A"></div><div class="grid"><div class="field"><label>Latitude</label><input id="latA" type="number" step="any" value="22.7010"></div><div class="field"><label>Longitude</label><input id="lonA" type="number" step="any" value="90.3530"></div><div class="field"><label>ভূমির উচ্চতা (m)</label><input id="elevA" type="number" value="8"></div><div class="field"><label>টাওয়ার উচ্চতা (m)</label><input id="towerA" type="number" value="18"></div></div></div>
+ <div class="terminal"><h3>TERMINAL B</h3><div class="field"><label>স্থানের নাম</label><input id="nameB" value="Terminal B"></div><div class="grid"><div class="field"><label>Latitude</label><input id="latB" type="number" step="any" value="22.7350"></div><div class="field"><label>Longitude</label><input id="lonB" type="number" step="any" value="90.4100"></div><div class="field"><label>ভূমির উচ্চতা (m)</label><input id="elevB" type="number" value="11"></div><div class="field"><label>টাওয়ার উচ্চতা (m)</label><input id="towerB" type="number" value="24"></div></div></div>
 </div>
-<div class="parameters">
- <div class="field"><label>Radio Profile</label><select id="radio"><option>L3Harris</option><option>Leonardo Silex</option><option>Manual / Custom</option></select></div>
- <div class="field"><label>Frequency (MHz)</label><input id="freq" type="number" value="5000"></div>
- <div class="field"><label>Data Rate (Mbps)</label><input id="rate" type="number" value="20"></div>
- <div class="field"><label>TX Power (dBm)</label><input id="tx" type="number" value="20"></div>
-</div>
-<div class="parameters">
- <div class="field"><label>Antenna Gain (dBi)</label><input id="gain" type="number" value="30"></div>
- <div class="field"><label>Feeder Loss (dB)</label><input id="loss" type="number" value="2"></div>
- <div class="field"><label>Link Direction</label><select id="direction"><option>Both Directions</option><option>Terminal 01 to 02</option><option>Terminal 02 to 01</option></select></div>
- <div class="field"><label>Report Units</label><select><option>Metric (km / m)</option></select></div>
-</div>
-<div class="parameters">
- <div class="field"><label>Link Name</label><input id="linkName" type="text" maxlength="60" placeholder="Enter link name" value="Microwave Link"></div>
- <div class="field"><label>Antenna Polarization</label><select id="polarization"><option value="Horizontal">Horizontal</option><option value="Vertical">Vertical</option></select></div>
-</div>
-<div class="action"><button onclick="viewProfile()">VIEW</button></div>
+<div class="extras"><div class="field"><label>Link Name</label><input id="linkName" value="Microwave Link"></div><div class="field"><label>Frequency (MHz) — তথ্য হিসেবে</label><input id="freq" type="number" value="5000"></div><div class="field"><label>বর্ণনার একক</label><select id="units"><option>Metric (km / m)</option></select></div></div>
+<div class="actions"><button onclick="makeReport()">VIEW REPORT</button></div>
 </section>
-<section id="results" class="panel">
-<h2>Link Analysis Results</h2>
-<div class="links" id="links"></div>
-<div class="metrics">
- <div class="metric"><span>PATH DISTANCE</span><b id="distance">—</b></div>
- <div class="metric"><span>FREE SPACE LOSS</span><b id="fspl">—</b></div>
- <div class="metric"><span>MIDPOINT FRESNEL RADIUS</span><b id="fresnel">—</b></div>
- <div class="metric"><span>ESTIMATED RX LEVEL</span><b id="rsl">—</b></div>
-</div>
-<div class="map-title">GOOGLE SATELLITE MAP • LINK PATH VIEW</div>
-<div id="map"><iframe id="mapFrame" title="Google satellite link map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
-<div class="profile-wrap"><h3>PATH PROFILE GRAPH</h3><canvas id="profile" width="1200" height="230"></canvas></div>
-<p class="note">Map view requires an active internet connection. Satellite map is interactive: use mouse wheel, touch gestures or map controls to zoom. Terrain/building obstruction and Fresnel clearance require verified elevation/DSM data; this preview does not certify RF line-of-sight.</p>
-<div class="print-row"><button onclick="window.print()">PRINT REPORT</button></div>
+<section id="report">
+ <div class="report-head"><div><h2 id="rTitle">TERRAIN OVERVIEW</h2><p id="rSubtitle">Terminal A to Terminal B • Geographic illustration</p></div><div style="text-align:right;font-size:11px;color:#536044">A4 LANDSCAPE<br>Created Nesar Khan • 12 Sig Bn</div></div>
+ <div class="meta"><div><small>TERMINAL A • GROUND ELEVATION</small><b id="rElevA">—</b></div><div><small>TERMINAL A • TOWER HEIGHT</small><b id="rTowerA">—</b></div><div><small>TERMINAL B • GROUND ELEVATION</small><b id="rElevB">—</b></div><div><small>TERMINAL B • TOWER HEIGHT</small><b id="rTowerB">—</b></div></div>
+ <div class="profile-title">ILLUSTRATIVE TERRAIN, BUILDING & VEGETATION VIEW</div>
+ <svg class="profile" viewBox="0 0 1400 570" role="img" aria-label="Illustrative terrain scene with two terminal markers, hills, buildings and trees">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8fc3df"/><stop offset="1" stop-color="#e7f0e7"/></linearGradient><linearGradient id="earth" x2="0" y2="1"><stop stop-color="#8b7652"/><stop offset="1" stop-color="#493e2c"/></linearGradient></defs>
+  <rect width="1400" height="570" fill="url(#sky)"/><circle cx="1180" cy="95" r="42" fill="#f5e6a8" opacity=".85"/>
+  <path d="M0 310 Q170 210 330 295 T660 275 T990 285 T1400 250 L1400 570 L0 570Z" fill="#9db5a0"/><path d="M0 360 Q170 270 340 345 T680 315 T1030 345 T1400 300 L1400 570 L0 570Z" fill="#708e6b"/>
+  <path d="M0 390 Q160 340 300 390 Q430 430 560 355 Q680 285 790 365 Q920 440 1060 365 Q1210 300 1400 380 L1400 570 L0 570Z" fill="#8a9c61"/>
+  <path d="M0 420 Q190 385 350 420 T700 400 T1050 420 T1400 405 L1400 570 L0 570Z" fill="url(#earth)"/><path d="M0 420 Q190 385 350 420 T700 400 T1050 420 T1400 405" fill="none" stroke="#526b3e" stroke-width="10"/>
+  <!-- illustrative buildings -->
+  <g fill="#d8d6c8" stroke="#60665a" stroke-width="3"><rect x="400" y="340" width="92" height="68"/><path d="M390 340 L446 302 L502 340Z" fill="#8b6250"/><rect x="850" y="345" width="105" height="60"/><path d="M840 345 L902 308 L965 345Z" fill="#8b6250"/></g><g stroke="#6c4d37" stroke-width="3"><path d="M422 360v48 M468 360v48 M870 365v40 M925 365v40"/></g>
+  <!-- illustrative tree clusters -->
+  <g fill="#315b38" stroke="#25472d" stroke-width="2"><circle cx="170" cy="355" r="38"/><circle cx="220" cy="365" r="31"/><circle cx="290" cy="375" r="35"/><circle cx="590" cy="345" r="36"/><circle cx="650" cy="330" r="44"/><circle cx="720" cy="350" r="34"/><circle cx="1080" cy="350" r="40"/><circle cx="1150" cy="360" r="33"/><circle cx="1240" cy="355" r="42"/></g><g stroke="#61472e" stroke-width="7"><path d="M170 370v48 M220 377v42 M290 385v35 M590 365v43 M650 360v45 M720 370v35 M1080 372v42 M1150 380v38 M1240 375v40"/></g>
+  <!-- site markers only; no link beam or obstruction calculation -->
+  <g><path d="M105 405V190 M85 405L105 190L125 405 M91 335H119 M96 280H114 M101 230H109" fill="none" stroke="#46504a" stroke-width="7"/><circle cx="105" cy="180" r="13" fill="#f6f3e7" stroke="#35452f" stroke-width="5"/><rect x="34" y="120" width="145" height="42" rx="5" fill="#234c78"/><text x="106" y="148" text-anchor="middle" fill="white" font-size="23" font-weight="bold" id="svgA">SITE A</text></g>
+  <g><path d="M1295 405V190 M1275 405L1295 190L1315 405 M1281 335H1309 M1286 280H1304 M1291 230H1299" fill="none" stroke="#46504a" stroke-width="7"/><circle cx="1295" cy="180" r="13" fill="#f6f3e7" stroke="#35452f" stroke-width="5"/><rect x="1222" y="120" width="145" height="42" rx="5" fill="#234c78"/><text x="1294" y="148" text-anchor="middle" fill="white" font-size="23" font-weight="bold" id="svgB">SITE B</text></g>
+  <g fill="#1f2b22" font-size="22" font-weight="bold"><text x="105" y="465" text-anchor="middle" id="svgElevA">Ground: — m</text><text x="1295" y="465" text-anchor="middle" id="svgElevB">Ground: — m</text></g>
+  <text x="700" y="520" text-anchor="middle" fill="#fff" stroke="#34402d" stroke-width="1" paint-order="stroke" font-size="20" font-weight="bold">SCHEMATIC TERRAIN — NOT A SURVEYED PROFILE</text>
+ </svg>
+ <div class="legend"><span><i class="dot" style="background:#234c78"></i>Terminal marker</span><span><i class="dot" style="background:#d8d6c8"></i>Illustrative buildings</span><span><i class="dot" style="background:#315b38"></i>Illustrative vegetation</span><span><i class="dot" style="background:#8a9c61"></i>Illustrative terrain</span></div>
+ <div class="warning">গুরুত্বপূর্ণ: এই ছবিটি কেবল ধারণামূলক ভিজ্যুয়াল। ভবন, বনভূমি ও ভূমির আকৃতি বাস্তব ডেটা থেকে মাপা নয়; বাধা, উচ্চতা, Fresnel Zone বা Line-of-Sight নির্ণয়ের জন্য ব্যবহারযোগ্য নয়। ফ্রিকোয়েন্সি কেবল প্রদত্ত তথ্য হিসেবে দেখানো হয়েছে।</div>
+ <div class="report-foot"><span id="rCoords">Coordinates: —</span><span id="rFreq">Frequency: —</span><span>Page: A4 Landscape</span></div>
 </section>
+<div class="print"><button onclick="window.print()">PRINT / SAVE PDF</button></div>
 </main>
-<footer>RMW PATH PROFILE • FIELD ENGINEERING INTERFACE</footer>
-
 <script>
-function val(id){return document.getElementById(id).value}
-function viewProfile(){
- const a={name:val('name1'),lat:+val('lat1'),lon:+val('lon1'),elev:+val('elev1'),ant:+val('ant1')};
- const b={name:val('name2'),lat:+val('lat2'),lon:+val('lon2'),elev:+val('elev2'),ant:+val('ant2')};
- if(!Number.isFinite(a.lat)||!Number.isFinite(a.lon)||!Number.isFinite(b.lat)||!Number.isFinite(b.lon)||Math.abs(a.lat)>90||Math.abs(b.lat)>90||Math.abs(a.lon)>180||Math.abs(b.lon)>180){alert('Enter valid coordinates for both terminals.');return}
- const rad=x=>x*Math.PI/180,p1=rad(a.lat),p2=rad(b.lat),dp=p2-p1,dl=rad(b.lon-a.lon);
- const h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2,d=6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
- const f=+val('freq');if(!(f>0)){alert('Enter a valid frequency.');return}
- const fspl=32.44+20*Math.log10(d)+20*Math.log10(f),lambda=299792458/(f*1e6),fr=Math.sqrt(lambda*(d*500)**2/(d*1000));
- const rsl=+val('tx')+2*(+val('gain'))-(+val('loss'))-fspl;
- document.getElementById('distance').textContent=d.toFixed(2)+' km';
- document.getElementById('fspl').textContent=fspl.toFixed(1)+' dB';
- document.getElementById('fresnel').textContent=fr.toFixed(1)+' m';
- document.getElementById('rsl').textContent=rsl.toFixed(1)+' dBm';
- const linkName=val('linkName').trim()||'Microwave Link';
- const polarization=val('polarization');
- const one=`<div class="link-card"><strong>${linkName} • ${a.name} → ${b.name}</strong>Distance: ${d.toFixed(2)} km<br>Direction: Forward link<br>Antenna polarization: ${polarization}</div>`;
- const two=`<div class="link-card"><strong>${linkName} • ${b.name} → ${a.name}</strong>Distance: ${d.toFixed(2)} km<br>Direction: Reverse link<br>Antenna polarization: ${polarization}</div>`;
- document.getElementById('links').innerHTML=val('direction')==='Terminal 01 to 02'?one:val('direction')==='Terminal 02 to 01'?two:one+two;
- const googleMapUrl=`https://www.google.com/maps?output=embed&saddr=${a.lat},${a.lon}&daddr=${b.lat},${b.lon}&t=k`;
- document.getElementById('mapFrame').src=googleMapUrl;
- document.getElementById('results').style.display='block';
- drawProfile(a,b);
- document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
-}
-function drawProfile(a,b){
- const c=document.getElementById('profile'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
- x.strokeStyle='#59643d';x.lineWidth=1;for(let y=25;y<225;y+=40){x.beginPath();x.moveTo(25,y);x.lineTo(1170,y);x.stroke()}
- x.fillStyle='#596b35';x.beginPath();x.moveTo(25,205);[[130,190],[240,194],[350,150],[470,178],[585,122],[700,164],[815,138],[930,178],[1170,198]].forEach(p=>x.lineTo(...p));x.lineTo(1170,225);x.lineTo(25,225);x.fill();
- x.strokeStyle='#e5cf91';x.lineWidth=4;x.beginPath();x.moveTo(25,72);x.lineTo(1170,58);x.stroke();
- x.fillStyle='#f1ead8';x.font='bold 14px Arial';x.fillText(a.name.toUpperCase(),28,48);x.fillText(b.name.toUpperCase(),1040,42);
- x.font='12px Arial';x.fillText('ILLUSTRATIVE PROFILE — TERRAIN DATA NOT CONNECTED',40,220);
-}
-if ('serviceWorker' in navigator) {
- window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(console.error));
+function v(id){return document.getElementById(id).value}
+function makeReport(){
+ const a={name:v('nameA').trim()||'Terminal A',lat:Number(v('latA')),lon:Number(v('lonA')),elev:Number(v('elevA')),tower:Number(v('towerA'))};
+ const b={name:v('nameB').trim()||'Terminal B',lat:Number(v('latB')),lon:Number(v('lonB')),elev:Number(v('elevB')),tower:Number(v('towerB'))};
+ for(const p of [a,b]){if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||Math.abs(p.lat)>90||Math.abs(p.lon)>180){alert('Please enter valid latitude and longitude values.');return}}
+ const freq=Number(v('freq'));if(!(freq>0)){alert('Enter a valid frequency value.');return}
+ document.getElementById('rTitle').textContent=(v('linkName').trim()||'LINK')+' — TERRAIN OVERVIEW';
+ document.getElementById('rSubtitle').textContent=a.name+'  •  '+b.name+'  •  Geographic illustration';
+ document.getElementById('rElevA').textContent=a.elev+' m';document.getElementById('rTowerA').textContent=a.tower+' m';document.getElementById('rElevB').textContent=b.elev+' m';document.getElementById('rTowerB').textContent=b.tower+' m';
+ document.getElementById('svgA').textContent=a.name.toUpperCase().slice(0,12);document.getElementById('svgB').textContent=b.name.toUpperCase().slice(0,12);
+ document.getElementById('svgElevA').textContent='Ground: '+a.elev+' m';document.getElementById('svgElevB').textContent='Ground: '+b.elev+' m';
+ document.getElementById('rCoords').textContent='Coordinates: '+a.lat.toFixed(4)+', '+a.lon.toFixed(4)+'  →  '+b.lat.toFixed(4)+', '+b.lon.toFixed(4);
+ document.getElementById('rFreq').textContent='Frequency (entered): '+freq+' MHz';
+ document.getElementById('report').style.display='block';document.getElementById('report').scrollIntoView({behavior:'smooth'});
 }
 </script>
 </body></html>

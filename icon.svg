@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="72" fill="#343d25"/>
-<rect x="28" y="28" width="456" height="456" rx="48" fill="#252b18" stroke="#c3b091" stroke-width="12"/>
-<path d="M110 350V160h52l94 120 94-120h52v190h-58V245l-88 108-88-108v105z" fill="#d8c8a5"/>
-<text x="256" y="425" text-anchor="middle" font-family="Arial,sans-serif" font-size="38" font-weight="bold" fill="#a7ad75">RMW</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="#10243a"/><path d="M50 15L25 85M50 15L75 85M34 60H66M29 75H71" stroke="#37c5ed" stroke-width="5" fill="none"/><circle cx="50" cy="15" r="7" fill="#ff4545"/></svg>

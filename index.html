@@ -1,65 +1,45 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Microwave Path Profile</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>
-:root{--bg:#101a2b;--panel:#18263b;--line:#304662;--txt:#edf4ff;--muted:#a9bdd5;--cyan:#37c5ed;--orange:#ffb347;--red:#ff4545}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b1424,#172b43);color:var(--txt);font:14px Arial,sans-serif}header{padding:20px;text-align:center;background:#0b1728;border-bottom:1px solid #395675}h1{margin:0;font-size:23px;letter-spacing:1px}header p{margin:7px 0 0;color:#b8cce2}.wrap{max-width:1200px;margin:20px auto;padding:0 14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px;margin-bottom:16px;box-shadow:0 8px 25px #0003}h2{font-size:15px;color:#8fdcf5;margin:0 0 14px}.terminals,.grid2,.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.terminal{padding:13px;background:#101e32;border:1px solid #35516f;border-radius:9px}.terminal h3{margin:0 0 12px;color:#fff}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}input{width:100%;padding:9px;border-radius:6px;border:1px solid #45617f;background:#0b1728;color:white}.field{min-width:0}.freqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.freq{border-radius:9px;padding:13px;background:#10243a;border:1px solid #35516f}.freq:nth-child(2){border-color:#8c672d}.btn{display:block;margin:16px auto 0;background:#087eaa;color:white;border:0;border-radius:7px;padding:12px 35px;font-weight:bold;font-size:14px;cursor:pointer}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.metric{background:#0e1b2d;padding:12px;border-radius:8px;border:1px solid #304762}.metric small{color:var(--muted);display:block}.metric b{font-size:20px;display:block;margin-top:6px}#map{height:420px;border-radius:9px;border:1px solid #49627d}.legend{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0;color:#c6d7e9;font-size:12px}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}.profile{width:100%;height:360px;background:#0d1a2b;border:1px solid #304762;border-radius:9px} .note{font-size:11px;color:#a9bdd5;line-height:1.5}.actions{text-align:center}.tag{display:inline-block;padding:4px 8px;border-radius:5px;background:#263d58;margin:3px;font-size:11px}
-@media(max-width:700px){.terminals,.freqs,.grid2{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}h1{font-size:18px}#map{height:340px}.profile{height:300px}}
-@media print{body{background:white;color:#111}.panel,.terminal,.freq,.metric{background:white;color:#111;box-shadow:none}.note,label,.metric small{color:#333}.btn{display:none}#map{height:300px}}
-</style></head><body>
-<header><h1>MICROWAVE PATH PROFILE</h1><p>দুই টার্মিনাল • Air Distance • Dual Frequency Fresnel Zones</p></header>
-<main class="wrap">
-<section class="panel"><h2>১. TERMINAL CONFIGURATION</h2><div class="terminals">
-<div class="terminal"><h3>TERMINAL A</h3><div class="fields">
-<div class="field"><label>নাম</label><input id="n1" value="Terminal A"></div><div class="field"><label>Latitude</label><input id="lat1" type="number" step="any" value="22.7010"></div>
-<div class="field"><label>Longitude</label><input id="lon1" type="number" step="any" value="90.3530"></div><div class="field"><label>Ground Elevation AMSL (m)</label><input id="e1" type="number" value="8"></div>
-<div class="field"><label>Tower / Antenna Height (m)</label><input id="h1" type="number" value="30"></div><div class="field"><label>Antenna centre AMSL (m)</label><input id="abs1" readonly></div></div></div>
-<div class="terminal"><h3>TERMINAL B</h3><div class="fields">
-<div class="field"><label>নাম</label><input id="n2" value="Terminal B"></div><div class="field"><label>Latitude</label><input id="lat2" type="number" step="any" value="22.7350"></div>
-<div class="field"><label>Longitude</label><input id="lon2" type="number" step="any" value="90.4100"></div><div class="field"><label>Ground Elevation AMSL (m)</label><input id="e2" type="number" value="11"></div>
-<div class="field"><label>Tower / Antenna Height (m)</label><input id="h2" type="number" value="25"></div><div class="field"><label>Antenna centre AMSL (m)</label><input id="abs2" readonly></div></div></div></div>
-<div class="freqs"><div class="freq"><b style="color:#39c8ef">FREQUENCY BAND 1</b><div class="field"><label>Frequency (GHz)</label><input id="f1" type="number" step=".001" value="18"></div></div>
-<div class="freq"><b style="color:#ffbd62">FREQUENCY BAND 2</b><div class="field"><label>Frequency (GHz)</label><input id="f2" type="number" step=".001" value="23"></div></div></div>
-<button class="btn" onclick="calculate()">দূরত্ব ও PATH PROFILE দেখুন</button></section>
-<section class="panel" id="results" style="display:none"><h2>২. AIR DISTANCE ও LINK SUMMARY</h2><div class="metrics">
-<div class="metric"><small>STRAIGHT-LINE AIR DISTANCE</small><b id="dist">—</b></div><div class="metric"><small>TERMINAL A ANTENNA AMSL</small><b id="aa">—</b></div><div class="metric"><small>TERMINAL B ANTENNA AMSL</small><b id="bb">—</b></div><div class="metric"><small>HEIGHT DIFFERENCE</small><b id="dh">—</b></div></div>
-<h2 style="margin-top:22px">৩. MAP — দুই টার্মিনালের সরলরেখার দূরত্ব</h2><div id="map"></div><div class="legend"><span><i class="dot" style="background:#ff4545"></i>লাল লাইন: দুই টার্মিনালের সরাসরি Air Path</span><span>🅰 Terminal A</span><span>🅱 Terminal B</span></div>
-<h2 style="margin-top:22px">৪. DUAL FREQUENCY PATH PROFILE</h2><canvas id="profile" class="profile" width="1200" height="360"></canvas>
-<div class="legend"><span><i class="dot" style="background:#39c8ef"></i>Band 1 Fresnel Zone</span><span><i class="dot" style="background:#ffbd62"></i>Band 2 Fresnel Zone</span><span><i class="dot" style="background:#fff"></i>Line of Sight</span></div>
-<div class="grid2"><div class="metric"><small>FREQUENCY 1 • MIDPOINT FRESNEL RADIUS</small><b id="fr1">—</b><small id="fs1"></small></div><div class="metric"><small>FREQUENCY 2 • MIDPOINT FRESNEL RADIUS</small><b id="fr2">—</b><small id="fs2"></small></div></div>
-<p class="note">Elevation AMSL = Ground Elevation + Tower/Antenna Height. মানচিত্রের লাল রেখা দুই coordinate-এর সরলরেখা এবং Air Distance হলো Haversine হিসাব। প্রোফাইলটি দুই প্রান্তের দেওয়া elevation দিয়ে তৈরি schematic profile; মাঝপথের বাস্তব পাহাড়/বিল্ডিং/বন বা DEM elevation এখানে স্বয়ংক্রিয়ভাবে যাচাই করা হয় না। বাস্তব obstruction ও clearance যাচাইয়ের জন্য নির্ভরযোগ্য terrain/DSM survey data প্রয়োজন।</p><div class="actions"><button class="btn" onclick="window.print()">PRINT / SAVE PDF</button></div></section>
-</main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
-let map,line,markers=[];
-const $=id=>document.getElementById(id),v=id=>parseFloat($(id).value);
-function valid(){return ['lat1','lon1','lat2','lon2','e1','e2','h1','h2','f1','f2'].every(x=>Number.isFinite(v(x)))&&Math.abs(v('lat1'))<=90&&Math.abs(v('lat2'))<=90&&Math.abs(v('lon1'))<=180&&Math.abs(v('lon2'))<=180&&v('f1')>0&&v('f2')>0}
-function hav(a,b){let r=Math.PI/180,p1=a.lat*r,p2=b.lat*r,dp=(b.lat-a.lat)*r,dl=(b.lon-a.lon)*r,x=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
-function fresnel(fGHz,dKm){let lambda=.299792458/fGHz;return Math.sqrt(lambda*(dKm*1000/2)*(dKm*1000/2)/(dKm*1000))}
-function calculate(){if(!valid()){alert('সঠিক coordinate, elevation, height এবং frequency দিন।');return}
-let a={lat:v('lat1'),lon:v('lon1')},b={lat:v('lat2'),lon:v('lon2')},d=hav(a,b),z1=v('e1')+v('h1'),z2=v('e2')+v('h2');
-$('abs1').value=z1.toFixed(1);$('abs2').value=z2.toFixed(1);$('dist').textContent=d.toFixed(3)+' km';$('aa').textContent=z1.toFixed(1)+' m';$('bb').textContent=z2.toFixed(1)+' m';$('dh').textContent=(z2-z1>=0?'+':'')+(z2-z1).toFixed(1)+' m';
-let r1=fresnel(v('f1'),d),r2=fresnel(v('f2'),d);$('fr1').textContent=r1.toFixed(2)+' m';$('fr2').textContent=r2.toFixed(2)+' m';
-let fspl=(f)=>92.45+20*Math.log10(d)+20*Math.log10(f);$('fs1').textContent='Free-space path loss: '+fspl(v('f1')).toFixed(2)+' dB';$('fs2').textContent='Free-space path loss: '+fspl(v('f2')).toFixed(2)+' dB';
-$('results').style.display='block';draw(a,b,d,z1,z2,r1,r2);drawMap(a,b);$('results').scrollIntoView({behavior:'smooth'});
-}
-function drawMap(a,b){if(!window.L){$('map').innerHTML='Map requires internet connection.';return}if(!map){map=L.map('map');L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics'}).addTo(map)}
-if(line)map.removeLayer(line);markers.forEach(m=>map.removeLayer(m));line=L.polyline([[a.lat,a.lon],[b.lat,b.lon]],{color:'#ff2525',weight:5,opacity:.95}).addTo(map);
-markers=[L.marker([a.lat,a.lon]).addTo(map).bindPopup('TERMINAL A: '+$('n1').value),L.marker([b.lat,b.lon]).addTo(map).bindPopup('TERMINAL B: '+$('n2').value)];map.fitBounds(line.getBounds(),{padding:[35,35]});setTimeout(()=>map.invalidateSize(),100)}
-function draw(a,b,d,z1,z2,r1,r2){let c=$('profile'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);
-let min=Math.min(z1-v('h1'),z2-v('h2'))-Math.max(r1,r2)*1.7-8,max=Math.max(z1,z2)+Math.max(r1,r2)*1.7+12,py=z=>h-35-(z-min)/(max-min)*(h-75),px=t=>65+t*(w-130);
-ctx.fillStyle='#102b40';ctx.fillRect(0,0,w,h);
-ctx.strokeStyle='#304762';ctx.lineWidth=1;for(let i=0;i<6;i++){let y=35+i*(h-75)/5;ctx.beginPath();ctx.moveTo(55,y);ctx.lineTo(w-35,y);ctx.stroke()}
-function band(r,color){ctx.beginPath();for(let i=0;i<=100;i++){let t=i/100,los=z1+(z2-z1)*t,rad=2*r*Math.sqrt(t*(1-t));let y=py(los+rad);i?ctx.lineTo(px(t),y):ctx.moveTo(px(t),y)}for(let i=100;i>=0;i--){let t=i/100,los=z1+(z2-z1)*t,rad=2*r*Math.sqrt(t*(1-t));ctx.lineTo(px(t),py(los-rad))}ctx.closePath();ctx.fillStyle=color;ctx.globalAlpha=.2;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke()}
-function tower(x,ground,top,side){let gy=py(ground),ty=py(top),wid=29;ctx.save();ctx.strokeStyle='#d8e1e8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-wid/2,gy);ctx.lineTo(x,ty);ctx.lineTo(x+wid/2,gy);ctx.moveTo(x-wid/2,gy);ctx.lineTo(x+wid/2,gy);ctx.stroke();
-ctx.strokeStyle='#8799a9';ctx.lineWidth=2;for(let i=1;i<7;i++){let y=gy+(ty-gy)*i/7,half=wid/2*(1-i/7);ctx.beginPath();ctx.moveTo(x-half,y);ctx.lineTo(x+half,y);ctx.moveTo(x-half,y);ctx.lineTo(x+half,y+(gy-ty)/7);ctx.moveTo(x+half,y);ctx.lineTo(x-half,y+(gy-ty)/7);ctx.stroke()}
-ctx.strokeStyle='#eef5fa';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,ty-8);ctx.lineTo(x,ty+7);ctx.stroke();
-ctx.fillStyle='#e7f0f8';ctx.strokeStyle='#f8fbff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x+(side==='left'?13:-13),ty,12,17,side==='left'?-0.35:0.35,0,Math.PI*2);ctx.fill();ctx.stroke();
-ctx.strokeStyle='#ffdb83';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,ty);ctx.lineTo(x+(side==='left'?24:-24),ty);ctx.stroke();ctx.restore()}
-band(r1,'#39c8ef');band(r2,'#ffbd62');
-ctx.beginPath();ctx.moveTo(px(0),py(z1));ctx.lineTo(px(1),py(z2));ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
-tower(px(0),z1-v('h1'),z1,'left');tower(px(1),z2-v('h2'),z2,'right');
-ctx.fillStyle='#fff';ctx.font='bold 16px Arial';ctx.textAlign='left';ctx.fillText($('n1').value+' • Antenna '+z1.toFixed(1)+' m AMSL',18,22);ctx.textAlign='right';ctx.fillText($('n2').value+' • Antenna '+z2.toFixed(1)+' m AMSL',w-18,22);
-ctx.textAlign='center';ctx.font='bold 13px Arial';ctx.fillStyle='#39c8ef';ctx.fillText('Fresnel 1: '+v('f1')+' GHz',w*.34,52);ctx.fillStyle='#ffbd62';ctx.fillText('Fresnel 2: '+v('f2')+' GHz',w*.68,52);
-ctx.fillStyle='#fff';ctx.fillText('LOS',w/2,py((z1+z2)/2)-8);ctx.fillText('0 km',px(0),h-12);ctx.fillText(d.toFixed(2)+' km',px(1),h-12)}
-
-['e1','h1','e2','h2'].forEach(id=>$(id).addEventListener('input',()=>{if($('results').style.display==='block'){$('abs1').value=(v('e1')+v('h1')).toFixed(1);$('abs2').value=(v('e2')+v('h2')).toFixed(1)}}));
-</script></body></html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17251f"><title>Radio Path Profile</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand">RPP</div><div><h1>RADIO PATH PROFILE</h1><p>L3HARRIS · SELEX · TERRAIN ANALYSIS</p></div></header>
+<main>
+<section class="panel">
+<h2>Radio Configuration</h2>
+<div class="grid">
+<label>Radio Type<select id="radio"><option value="selex">SELEX</option><option value="l3">L3 Harris</option></select></label>
+<label>Frequency (MHz)<input id="freq" type="number" value="1800" min="1350" max="2700" step="1"></label>
+<label>Station A Antenna Height (m)<select id="hA"><option>18</option><option>24</option></select></label>
+<label>Station B Antenna Height (m)<select id="hB"><option>18</option><option selected>24</option></select></label>
+</div>
+<p class="hint" id="rangeHint">SELEX frequency range: 1350–2700 MHz</p>
+</section>
+<section class="panel">
+<h2>Station Coordinates</h2>
+<div class="grid">
+<label>Station A Latitude<input id="latA" type="number" step="any" value="22.8456"></label>
+<label>Station A Longitude<input id="lonA" type="number" step="any" value="89.5403"></label>
+<label>Station B Latitude<input id="latB" type="number" step="any" value="22.9000"></label>
+<label>Station B Longitude<input id="lonB" type="number" step="any" value="89.6500"></label>
+</div>
+<div class="actions"><button id="mapPick" class="secondary">Pick points on map</button><button id="generate">GENERATE PATH PROFILE</button></div>
+<p class="hint" id="status">Map and elevation require an internet connection. Tap the map to place A, then B.</p>
+</section>
+<section class="panel"><h2>Online Map</h2><div id="map"></div></section>
+<section class="panel">
+<h2>Path Profile</h2>
+<div class="metrics"><div><small>Distance</small><b id="distance">—</b></div><div><small>Frequency</small><b id="frequencyOut">—</b></div><div><small>Min. Fresnel clearance</small><b id="clearance">—</b></div><div><small>60% clearance</small><b id="verdict">—</b></div></div>
+<div class="chartWrap"><svg id="chart" viewBox="0 0 1000 430" role="img" aria-label="Terrain, line of sight and Fresnel profile"></svg></div>
+<div class="legend"><span class="terrain">Terrain</span><span class="los">Line of sight</span><span class="fresnel">First Fresnel Zone</span></div>
+<p class="hint" id="details">Generate a profile to view terrain, LOS and Fresnel clearance.</p>
+<div class="actions"><button id="print" class="secondary" disabled>PRINT / SAVE PDF</button></div>
+</section>
+<footer>Planning aid only · Verify results against approved engineering tools and site measurements.</footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="app.js"></script>
+</body></html>
